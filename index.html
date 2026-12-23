@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="저축, 투자, 비상금을 한곳에서 확인하는 우리 집 자산 대시보드">
+  <title>우리 집 자산 · 대시보드</title>
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>우리 집 자산<small>가영 · 성민</small></span>
+      </a>
+      <nav class="navigation" aria-label="주 메뉴">
+        <a href="#dashboard" data-page="dashboard"><span class="nav-icon overview-icon" aria-hidden="true"></span>대시보드</a>
+        <a href="#records" data-page="records"><span class="nav-icon records-icon" aria-hidden="true"></span>기록 관리</a>
+        <a href="#files" data-page="files"><span class="nav-icon file-icon" aria-hidden="true"></span>파일 관리</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="device-icon" aria-hidden="true"></span>
+        <span>로컬 파일 관리<small>이 컴퓨터에 암호화해 저장해요.</small></span>
+      </div>
+    </aside>
+
+    <main id="main" class="main" tabindex="-1">
+      <header class="topbar">
+        <span id="breadcrumb">자산 개요</span>
+        <div class="top-actions">
+          <span class="session-badge" id="session"></span>
+          <button class="button button-small" id="top-action" type="button"></button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="notice" id="notice" role="status" hidden></div>
+
+        <section id="dashboard" class="page" aria-labelledby="dashboard-title">
+          <div class="page-heading">
+            <div><h1 id="dashboard-title">우리 집 자산 현황</h1><p>가영과 성민의 저축, 투자, 비상금을 한눈에 살펴보세요.</p></div>
+            <button class="button" type="button" data-action="record">＋ 자산 기록</button>
+          </div>
+          <form id="filters" class="filters" aria-label="자산 집계 조건">
+            <div class="filter-main">
+              <label><span>소유 구분</span><select name="owner"><option value="">공동 (가영 + 성민)</option><option value="gayeong">가영</option><option value="seongmin">성민</option></select></label>
+              <div class="multi-filter">
+                <span id="category-label">자산 종류</span>
+                <details class="multi-picker category-picker" id="category-picker">
+                  <summary aria-labelledby="category-label category-caption"><span id="category-caption">전체 종류</span></summary>
+                  <div class="multi-options"><button type="button" class="text-button" data-action="clear-categories">전체 종류 보기</button><div id="category-options" class="multi-list" role="group" aria-labelledby="category-label"></div></div>
+                </details>
+              </div>
+              <div class="multi-filter">
+                <span id="asset-label">개별 자산</span>
+                <details class="multi-picker" id="asset-picker">
+                  <summary aria-labelledby="asset-label asset-caption"><span id="asset-caption">전체 자산</span></summary>
+                  <div class="multi-options"><button type="button" class="text-button" data-action="clear-assets">전체 자산 보기</button><div id="asset-options" class="multi-list" role="group" aria-labelledby="asset-label"></div></div>
+                </details>
+              </div>
+              <label><span>기간</span><select name="period"><option value="all">전체 기간</option><option value="3">최근 3개월</option><option value="12">최근 1년</option><option value="custom">직접 선택</option></select></label>
+            </div>
+            <div class="custom-range" id="custom-range" hidden>
+              <label><span>시작일</span><input type="date" name="from"></label>
+              <label><span>종료일</span><input type="date" name="to"></label>
+              <p class="form-error" id="range-error" role="status"></p>
+            </div>
+          </form>
+          <div class="summary-grid" id="summary"></div>
+          <section class="panel period-panel" aria-labelledby="period-title">
+            <h2 id="period-title">기간별 증감률</h2>
+            <div class="period-grid" id="period-summary"></div>
+          </section>
+          <div class="charts">
+            <section class="panel trend-panel" aria-labelledby="trend-title">
+              <header class="panel-heading"><div><h2 id="trend-title">자산 추이</h2><p id="trend-subtitle">기준일별 자산 합계</p></div><span class="chart-key"><i></i> 자산 합계</span></header>
+              <div class="chart-frame" id="chart-frame">
+                <canvas id="trend-chart" aria-hidden="true"></canvas>
+                <span id="chart-tooltip" class="chart-tooltip" hidden></span>
+              </div>
+              <div class="empty chart-empty" id="trend-empty" hidden><strong>표시할 기록이 없어요.</strong><p>조회 조건을 바꾸거나 자산을 기록해 주세요.</p><button class="button button-small" type="button" data-action="reset-filters">필터 초기화</button></div>
+              <details class="chart-details" id="chart-details"><summary>날짜별 금액 표</summary><div class="table-wrap"><table><thead><tr><th scope="col">기준일</th><th scope="col" class="number">합계</th><th scope="col" class="number">기록 있음</th></tr></thead><tbody id="trend-table"></tbody></table></div></details>
+            </section>
+            <section class="panel allocation-panel" aria-labelledby="allocation-title">
+              <header class="panel-heading"><div><h2 id="allocation-title">자산 구성</h2><p id="allocation-subtitle"></p></div></header>
+              <div id="allocation"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="records" class="page" aria-labelledby="records-title" hidden>
+          <div class="page-heading">
+            <div><h1 id="records-title">기록 관리</h1><p>자산을 등록하고 기준일별 잔액을 관리하세요.</p></div>
+            <div class="heading-actions">
+              <button class="button secondary" type="button" data-action="category">종류 추가</button>
+              <button class="button secondary" type="button" data-action="asset">자산 추가</button>
+              <button class="button" type="button" data-action="record">＋ 자산 기록</button>
+            </div>
+          </div>
+          <section class="panel records-panel" aria-labelledby="assets-title">
+            <header class="panel-heading"><div><h2 id="assets-title">등록된 자산</h2><p>같은 잔액을 여러 자산에 중복 등록하지 않도록 확인해 주세요.</p></div></header>
+            <div id="asset-list"></div>
+          </section>
+          <section class="panel records-panel" aria-labelledby="history-title">
+            <header class="panel-heading history-heading"><div><h2 id="history-title">날짜별 기록</h2><p id="history-count"></p></div><label><span>자산 선택</span><select id="history-asset"></select></label></header>
+            <div id="history"></div>
+          </section>
+        </section>
+
+        <section id="files" class="page" aria-labelledby="files-title" hidden>
+          <div class="page-heading"><div><h1 id="files-title">파일 관리</h1><p>암호화 파일을 열고 최신 버전을 보관하세요.</p></div></div>
+          <div class="file-grid">
+            <section class="panel file-panel"><h2>로컬 자산 파일</h2><p><code>data/latest.assets.json</code></p><p id="backup-status"></p><div class="heading-actions"><button class="button" type="button" data-action="restore" disabled>로컬 저장본 열기</button><button class="button secondary" type="button" data-action="open">백업 가져오기</button><button class="button secondary" type="button" data-action="new">새 파일 만들기</button><button class="button secondary" type="button" data-action="legacy-import" hidden>이전 브라우저 기록 가져오기</button></div></section>
+            <section class="panel file-panel"><h2>현재 작업</h2><p id="file-status"></p><div class="heading-actions"><button class="button" type="button" data-action="save">백업 다운로드</button><button class="button secondary" type="button" data-action="lock">편집 잠그기</button><button class="button secondary" type="button" data-action="close">파일 닫기</button></div></section>
+          </div>
+          <section class="panel file-panel file-sharing"><h2>백업과 복원</h2><p>같은 컴퓨터에서는 다른 브라우저에서도 로컬 저장본을 열 수 있어요. 다른 컴퓨터로 옮길 때는 백업을 다운로드한 다음 가져오세요.</p></section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="dialog-form">
+      <header class="dialog-header"><h2 id="dialog-title"></h2><button class="icon-button" type="button" data-action="dismiss" aria-label="닫기">×</button></header>
+      <div id="dialog-fields"></div>
+      <p id="dialog-error" class="form-error" role="alert"></p>
+      <footer class="dialog-actions"><button class="button secondary" type="button" data-action="dismiss">취소</button><button class="button" id="dialog-submit" type="submit"></button></footer>
+    </form>
+  </dialog>
+</body>
+</html>
